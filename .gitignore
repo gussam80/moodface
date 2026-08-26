@@ -1,4 +1,27 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+dist-ssr/
+
+# Environment variables & secrets (NEVER commit to GitHub)
 .env
-dist
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor & OS files
 .DS_Store
+.vscode/
+.idea/
+Thumbs.db
