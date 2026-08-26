@@ -10,7 +10,7 @@ export function getTodayFormattedDate() {
   return `${year}-${month}-${day}`;
 }
 
-export function resizeImage(dataUrl, maxDimension = 1536) {
+export function resizeImage(dataUrl, maxDimension = 1024) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -39,7 +39,7 @@ export function resizeImage(dataUrl, maxDimension = 1536) {
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0, width, height);
 
-      resolve(canvas.toDataURL('image/jpeg', 0.92));
+      resolve(canvas.toDataURL('image/jpeg', 0.88));
     };
     img.onerror = () => reject(new Error('이미지 리사이징 중 오류가 발생했습니다.'));
     img.src = dataUrl;

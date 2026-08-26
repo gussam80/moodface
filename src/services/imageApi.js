@@ -1,5 +1,6 @@
 /**
  * Image Generation API Client Service
+ * Fully compatible with Vercel Serverless Functions and local Express server
  */
 
 export async function generateEmotionImage({ image, emotion }) {
@@ -32,11 +33,20 @@ async function generateImage({ image, emotion, style }) {
       }),
     });
 
+    const responseText = await response.text();
     let data;
     try {
-      data = await response.json();
+      data = JSON.parse(responseText);
     } catch (parseError) {
-      throw new Error('서버 응답을 처리하는 중 오류가 발생했습니다.');
+      console.error('Non-JSON server response:', response.status, responseText);
+      if (response.status === 404) {
+        throw new Error('API 엔드포인트를 찾을 수 없습니다 (404). 배포 설정을 확인해주세요.');
+      } else if (response.status === 413) {
+        throw new Error('전송한 사진 크기가 너무 큽니다. 다시 촬영해주세요.');
+      } else if (response.status === 504) {
+        throw new Error('AI 생성 시간이 초과되었습니다 (504 Gateway Timeout). 잠시 후 다시 시도해주세요.');
+      }
+      throw new Error(`서버 응답 오류 (${response.status}): ${responseText.substring(0, 120) || '응답 없음'}`);
     }
 
     if (!response.ok || !data.success) {
@@ -47,7 +57,7 @@ async function generateImage({ image, emotion, style }) {
     return data.image;
   } catch (error) {
     if (error.name === 'TypeError' && error.message.includes('fetch')) {
-      throw new Error('서버에 연결할 수 없습니다. 인터넷 연결과 백엔드 서버 구동 상태를 확인해주세요.');
+      throw new Error('서버에 연결할 수 없습니다. 인터넷 연결과 서버 상태를 확인해주세요.');
     }
     throw error;
   }
