@@ -3,7 +3,6 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import OpenAI, { toFile } from 'openai';
 import { GoogleGenAI } from '@google/genai';
 
 dotenv.config();
@@ -20,7 +19,7 @@ app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
-// Serve built frontend assets directly (Render production web service)
+// Serve built frontend assets directly (production web service)
 app.use(express.static(distPath));
 
 // Emotion & Style Prompt Mappings
@@ -46,38 +45,33 @@ const stylePrompts = {
   흑백드로잉: 'refined elegant black and white ink drawing with fine line art',
 };
 
-function getApiKeys() {
+function getGeminiApiKey() {
   dotenv.config({ override: true });
-  const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
-  const geminiKey = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
-  return {
-    openaiKey: openaiKey !== 'your_openai_api_key_here' ? openaiKey : '',
-    geminiKey: geminiKey !== 'your_gemini_api_key_here' ? geminiKey : '',
-  };
+  const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+  return key.trim();
 }
 
 // Health Check API
 app.get('/api/health', (req, res) => {
-  const { openaiKey, geminiKey } = getApiKeys();
+  const key = getGeminiApiKey();
   res.json({
     status: 'ok',
-    hasOpenAIKey: Boolean(openaiKey),
-    hasGeminiKey: Boolean(geminiKey),
-    activeProvider: openaiKey ? 'OpenAI' : geminiKey ? 'Google Gemini' : 'None',
+    hasApiKey: Boolean(key && key !== 'your_gemini_api_key_here'),
+    provider: 'Google Gemini',
     port: PORT,
   });
 });
 
-// Image Generation API supporting both OpenAI and Google Gemini
+// Image Generation API using Google Gemini & Imagen 3
 app.post('/api/generate-image', async (req, res) => {
   try {
     const { image, emotion, style = '원본' } = req.body;
-    const { openaiKey, geminiKey } = getApiKeys();
+    const apiKey = getGeminiApiKey();
 
-    if (!openaiKey && !geminiKey) {
+    if (!apiKey || apiKey === 'your_gemini_api_key_here') {
       return res.status(400).json({
         success: false,
-        error: 'API Key 설정이 필요합니다. 배포 환경변수(Environment Variables) 또는 서버 .env 파일에 OPENAI_API_KEY 또는 GEMINI_API_KEY를 설정해주세요.',
+        error: 'Google Gemini API Key 설정이 필요합니다. 배포 환경변수(Environment Variables) 또는 .env 파일에 GEMINI_API_KEY를 설정해주세요. (발급처: https://aistudio.google.com/app/apikey)',
       });
     }
 
@@ -98,218 +92,177 @@ app.post('/api/generate-image', async (req, res) => {
     const emotionPrompt = emotionPrompts[emotion] || emotion;
     const stylePrompt = stylePrompts[style] || style;
 
-    // 1. If OpenAI API Key is present, generate image via OpenAI Image API
-    if (openaiKey) {
+    // Clean base64 image data
+    const mimeMatch = image.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,/);
+    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
+
+    const ai = new GoogleGenAI({ apiKey });
+
+    // Step 1: Multimodal Vision Analysis with Gemini
+    let personDescription = '';
+    const visionModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash'];
+    
+    for (const vModel of visionModels) {
       try {
-        const generatedImage = await generateWithOpenAI({
-          apiKey: openaiKey,
-          image,
-          emotionPrompt,
-          stylePrompt,
+        const visionResponse = await ai.models.generateContent({
+          model: vModel,
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: mimeType,
+                    data: base64Data,
+                  },
+                },
+                {
+                  text: 'Analyze the facial features, eye shape, nose shape, lip shape, face structure, hairstyle, hair color, approximate age, skin tone, accessories (such as glasses), and distinct physical appearance of the person in this image. Write a concise descriptive summary focused on preserving this exact person\'s identity in an artistic portrait.',
+                },
+              ],
+            },
+          ],
         });
-        return res.json({
-          success: true,
-          image: generatedImage,
-          provider: 'OpenAI',
-        });
-      } catch (openaiErr) {
-        console.error('OpenAI generation error:', openaiErr);
-        // If Gemini key is also available, fallback to Gemini
-        if (!geminiKey) {
-          return res.status(500).json({
-            success: false,
-            error: `OpenAI 이미지 생성 오류: ${openaiErr.message || '잠시 후 다시 시도해주세요.'}`,
-          });
+
+        if (visionResponse.text) {
+          personDescription = visionResponse.text;
+          break;
         }
-        console.warn('Falling back to Gemini API...');
+      } catch (visionError) {
+        console.warn(`Vision model ${vModel} failed:`, visionError.message);
       }
     }
 
-    // 2. If Gemini API Key is present, generate image via Google Gemini / Imagen
-    if (geminiKey) {
+    if (!personDescription) {
+      personDescription = 'A recognizable person with individual facial proportions, hair style, and facial characteristics';
+    }
+
+    // Step 2: Generate stylized portrait with Google Imagen 3 or Gemini image models
+    const finalPrompt = `A high quality, masterwork ${stylePrompt} of a person with the following distinctive features: ${personDescription}.
+Expression: ${emotionPrompt}.
+Style: ${stylePrompt}.
+Key constraints: Single subject portrait, centered composition, preserve identical facial characteristics, age, hairstyle, and skin tone. Perfectly polished artwork. No text, no captions, no logos, no watermarks, no duplicate people.`;
+
+    let generatedImageBase64 = null;
+    let lastError = null;
+
+    // 1. Try Imagen 3 models
+    const imagenCandidates = ['imagen-3.0-generate-002', 'imagen-3.0-capability-002', 'imagen-3.0-generate'];
+    for (const candidate of imagenCandidates) {
       try {
-        const generatedImage = await generateWithGemini({
-          apiKey: geminiKey,
-          image,
-          emotionPrompt,
-          stylePrompt,
+        const imagenResponse = await ai.models.generateImages({
+          model: candidate,
+          prompt: finalPrompt,
+          config: {
+            numberOfImages: 1,
+            outputMimeType: 'image/jpeg',
+            aspectRatio: '1:1',
+          },
         });
-        return res.json({
-          success: true,
-          image: generatedImage,
-          provider: 'Google Gemini',
-        });
-      } catch (geminiErr) {
-        console.error('Gemini generation error:', geminiErr);
-        return res.status(500).json({
-          success: false,
-          error: `Gemini 이미지 생성 오류: ${geminiErr.message || '잠시 후 다시 시도해주세요.'}`,
-        });
+
+        if (imagenResponse.generatedImages && imagenResponse.generatedImages[0]) {
+          const imgObj = imagenResponse.generatedImages[0];
+          const bytes = imgObj.image?.imageBytes;
+          if (bytes) {
+            generatedImageBase64 = `data:image/jpeg;base64,${bytes}`;
+            break;
+          }
+        }
+      } catch (err) {
+        console.warn(`Imagen candidate ${candidate} failed:`, err.message);
+        lastError = err;
       }
     }
 
-    return res.status(500).json({
-      success: false,
-      error: '이미지 생성에 실패했습니다. 유효한 API 설정을 확인해주세요.',
+    // 2. If Imagen direct generation is not found (404) or quota is limited on free tier, try Gemini image models
+    if (!generatedImageBase64) {
+      const geminiImageModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3-pro-image'];
+      for (const gModel of geminiImageModels) {
+        try {
+          const res = await ai.models.generateContent({
+            model: gModel,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    inlineData: {
+                      mimeType: mimeType,
+                      data: base64Data,
+                    },
+                  },
+                  {
+                    text: `Edit and transform this portrait into a ${stylePrompt} with expression ${emotionPrompt}. Preserve identity. Return the generated portrait image.`,
+                  },
+                ],
+              },
+            ],
+          });
+
+          const parts = res.candidates?.[0]?.content?.parts || [];
+          for (const p of parts) {
+            if (p.inlineData?.data) {
+              const mime = p.inlineData.mimeType || 'image/jpeg';
+              generatedImageBase64 = `data:${mime};base64,${p.inlineData.data}`;
+              break;
+            }
+          }
+          if (generatedImageBase64) break;
+        } catch (err) {
+          console.warn(`Gemini image model ${gModel} failed:`, err.message);
+          lastError = err;
+        }
+      }
+    }
+
+    // Diagnostic error explanation if all direct image generation models failed
+    if (!generatedImageBase64) {
+      console.error('All image generation models failed. Last error:', lastError);
+      
+      const errMsg = lastError?.message || '';
+      if (errMsg.includes('404') || errMsg.includes('not found') || errMsg.includes('NOT_FOUND')) {
+        return res.status(400).json({
+          success: false,
+          error: `Google Gemini API 키의 프로젝트에서 Imagen 3 이미지 모델이 활성화되지 않았습니다. Google AI Studio (https://aistudio.google.com/)에서 프로젝트에 Imagen 3 권한 또는 결제 계정(Pay-as-you-go)을 설정해주세요.`,
+        });
+      } else if (errMsg.includes('429') || errMsg.includes('RESOURCE_EXHAUSTED') || errMsg.includes('Quota exceeded')) {
+        return res.status(429).json({
+          success: false,
+          error: `Google Gemini API의 이미지 생성 모델 무료 쿼터가 초과되었습니다 (Free Tier limit: 0). Google AI Studio (https://aistudio.google.com/)에서 결제 계정을 연결하여 이미지 생성을 활성화해주세요.`,
+        });
+      }
+
+      return res.status(500).json({
+        success: false,
+        error: `이미지 생성에 실패했습니다: ${errMsg || '유효한 이미지 결과를 받지 못했습니다.'}`,
+      });
+    }
+
+    return res.json({
+      success: true,
+      image: generatedImageBase64,
+      provider: 'Google Gemini',
     });
   } catch (error) {
-    console.error('Server error during image generation:', error);
+    console.error('Gemini image generation error:', error);
+    let errorMessage = '이미지 생성 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.';
+
+    const msg = error?.message || '';
+    if (msg.includes('API_KEY_INVALID') || msg.includes('API key not valid') || error?.status === 401 || error?.status === 403) {
+      errorMessage = 'Google Gemini API Key가 유효하지 않습니다. 환경변수 또는 .env 파일의 GEMINI_API_KEY를 확인해주세요.';
+    } else if (msg.includes('RESOURCE_EXHAUSTED') || error?.status === 429) {
+      errorMessage = 'Google Gemini API 사용량 한도를 초과했습니다. 잠시 후 다시 시도해주세요.';
+    } else if (msg) {
+      errorMessage = `Gemini 이미지 생성 오류: ${msg}`;
+    }
+
     return res.status(500).json({
       success: false,
-      error: error.message || '서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+      error: errorMessage,
     });
   }
 });
-
-// OpenAI Image Generation Handler
-async function generateWithOpenAI({ apiKey, image, emotionPrompt, stylePrompt }) {
-  const openai = new OpenAI({ apiKey });
-  const prompt = `A polished single-subject portrait illustration of the person in the style of ${stylePrompt}. Facial expression: ${emotionPrompt}. Preserve identity, facial structure, hairstyle, approximate age, and skin tone. High quality masterpiece, centered portrait. No extra people, no text, no watermarks, no logos.`;
-
-  const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
-  const imageBuffer = Buffer.from(base64Data, 'base64');
-  const imageFile = await toFile(imageBuffer, 'portrait.png', { type: 'image/png' });
-
-  // 1. Try OpenAI image edit
-  try {
-    const editResponse = await openai.images.edit({
-      image: imageFile,
-      prompt: prompt,
-      n: 1,
-      size: '1024x1024',
-      response_format: 'b64_json',
-    });
-
-    if (editResponse.data && editResponse.data[0]) {
-      if (editResponse.data[0].b64_json) {
-        return `data:image/png;base64,${editResponse.data[0].b64_json}`;
-      }
-      if (editResponse.data[0].url) {
-        return editResponse.data[0].url;
-      }
-    }
-  } catch (editError) {
-    console.warn('OpenAI images.edit fallback to images.generate:', editError.message);
-  }
-
-  // 2. Fallback to OpenAI DALL-E 3 image generation
-  const genResponse = await openai.images.generate({
-    model: 'dall-e-3',
-    prompt: prompt,
-    n: 1,
-    size: '1024x1024',
-    response_format: 'b64_json',
-  });
-
-  if (genResponse.data && genResponse.data[0]) {
-    if (genResponse.data[0].b64_json) {
-      return `data:image/png;base64,${genResponse.data[0].b64_json}`;
-    }
-    if (genResponse.data[0].url) {
-      return genResponse.data[0].url;
-    }
-  }
-
-  throw new Error('OpenAI에서 이미지를 생성하지 못했습니다.');
-}
-
-// Google Gemini & Imagen 3 Generation Handler
-async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt }) {
-  const mimeMatch = image.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,/);
-  const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-  const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
-
-  const ai = new GoogleGenAI({ apiKey });
-
-  // Step 1: Multimodal Vision Analysis
-  let personDescription = '';
-  const visionModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash'];
-  
-  for (const vModel of visionModels) {
-    try {
-      const visionResponse = await ai.models.generateContent({
-        model: vModel,
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { inlineData: { mimeType, data: base64Data } },
-              { text: 'Analyze facial features, hairstyle, age, skin tone, and key recognizable characteristics in detail to preserve this person\'s identity in an artistic portrait. Be concise.' },
-            ],
-          },
-        ],
-      });
-      if (visionResponse.text) {
-        personDescription = visionResponse.text;
-        break;
-      }
-    } catch (vErr) {
-      console.warn(`Vision model ${vModel} failed:`, vErr.message);
-    }
-  }
-
-  if (!personDescription) {
-    personDescription = 'A recognizable person with individual facial proportions and hairstyle';
-  }
-
-  const finalPrompt = `A high quality, masterwork ${stylePrompt} of a person with the following distinctive features: ${personDescription}. Expression: ${emotionPrompt}. Style: ${stylePrompt}. Single subject portrait, centered composition, preserve identical facial characteristics, age, hairstyle, and skin tone. No text, no captions, no logos, no watermarks, no duplicate people.`;
-
-  // Step 2: Generate with Imagen 3
-  const imagenCandidates = ['imagen-3.0-generate-002', 'imagen-3.0-capability-002', 'imagen-3.0-generate'];
-  for (const candidate of imagenCandidates) {
-    try {
-      const imagenResponse = await ai.models.generateImages({
-        model: candidate,
-        prompt: finalPrompt,
-        config: {
-          numberOfImages: 1,
-          outputMimeType: 'image/jpeg',
-          aspectRatio: '1:1',
-        },
-      });
-
-      if (imagenResponse.generatedImages && imagenResponse.generatedImages[0]) {
-        const bytes = imagenResponse.generatedImages[0].image?.imageBytes;
-        if (bytes) {
-          return `data:image/jpeg;base64,${bytes}`;
-        }
-      }
-    } catch (iErr) {
-      console.warn(`Imagen candidate ${candidate} failed:`, iErr.message);
-    }
-  }
-
-  // Step 3: Try Gemini image transformation models
-  const geminiImageModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3-pro-image'];
-  for (const gModel of geminiImageModels) {
-    try {
-      const res = await ai.models.generateContent({
-        model: gModel,
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              { inlineData: { mimeType, data: base64Data } },
-              { text: `Edit and transform this portrait into a ${stylePrompt} with expression ${emotionPrompt}. Preserve identity. Return the generated portrait image.` },
-            ],
-          },
-        ],
-      });
-
-      const parts = res.candidates?.[0]?.content?.parts || [];
-      for (const p of parts) {
-        if (p.inlineData?.data) {
-          const mime = p.inlineData.mimeType || 'image/jpeg';
-          return `data:${mime};base64,${p.inlineData.data}`;
-        }
-      }
-    } catch (gErr) {
-      console.warn(`Gemini image model ${gModel} failed:`, gErr.message);
-    }
-  }
-
-  throw new Error('Gemini/Imagen 이미지 생성에 실패했습니다. 유효한 API 플랜 및 쿼터를 확인해주세요.');
-}
 
 // Single Page Application Fallback Route: Serve index.html for all non-API web traffic
 app.get('*', (req, res, next) => {
@@ -322,7 +275,10 @@ app.get('*', (req, res, next) => {
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`====================================================`);
   console.log(`🎨 moodface 웹앱 서버가 성공적으로 실행되었습니다!`);
+  console.log(`🤖 AI 엔진:   Google Gemini`);
   console.log(`🌐 포트 번호:   ${PORT}`);
   console.log(`💻 로컬 접속:   http://localhost:${PORT}`);
   console.log(`====================================================`);
 });
+
+export default app;
