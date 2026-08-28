@@ -1,20 +1,20 @@
 import { GoogleGenAI } from '@google/genai';
 import OpenAI, { toFile } from 'openai';
 
-// Emotion Prompt Mappings with Vivid, Natural Micro-Expressions (12 Emotions)
+// Emotion Prompt Mappings with Vivid, Highly Unmistakable Expressions (12 Emotions)
 const emotionPrompts = {
-  행복: 'radiant happy and joyful expression, warm smiling eyes crinkling gently with genuine delight, natural attractive smile lifting the cheeks, glowing with pure pleasant warmth and charm',
-  평온: 'calm, serene and tranquil facial expression, softly relaxed eyelids, peaceful gentle lips with a subtle harmonious resting smile, perfectly relaxed and graceful aura',
-  신남: 'exuberant and vivacious ecstatic expression, wide sparkling animated eyes full of life, bright energetic open smile radiating enthusiastic excitement and cheer',
-  슬픔: 'emotive, poignant and deeply sentimental gentle expression, soft glistening soulful eyes with a touch of melancholy, tenderly sorrowful yet aesthetically delicate and touching',
-  피곤: 'dreamy, comfortably sleepy and relaxed mellow expression, heavy relaxed eyelids, soft cozy resting lips, peaceful and charming tired look',
-  화남: 'fierce, charismatic and intense expression, powerful determined gaze, sharp commanding eyebrows, strong and passionate dramatic presence',
-  긴장: 'shy, charming and bashfully tense expression, slightly widened cautious curious eyes, subtle adorable hesitance, cute and expressive look',
-  자신감: 'magnetic, poised and self-assured charismatic expression, confident direct gaze with captivating eyes, subtle alluring smirk, radiant stylish composure',
-  놀라움: 'delightfully astonished and awe-inspired expression, rounded wide sparkling eyes, gently arched eyebrows, parted lips in wonder and amazed excitement',
-  거만: 'chic, playful and confident haughty smirk, one eyebrow slightly raised, stylish proud side-glance, charismatic fashionable aura',
-  억울함: 'irresistibly touching and sympathetic aggrieved expression, large tender pleading puppy eyes, subtle adorable pout, emotionally expressive and lovely',
-  고민: 'intellectual, deep and captivating contemplative expression, focused reflective gaze, subtly furrowed brow, sharp handsome/beautiful pondering look',
+  행복: 'UNMISTAKABLY HAPPY AND JOYFUL: big beaming radiant smile showing clean teeth, deeply smiling crescent-shaped eyes crinkling happily with joyful laugh lines, lifted blushing cheeks, glowing with pure vibrant cheerfulness',
+  평온: 'UNMISTAKABLY CALM AND SERENE: peacefully closed or gently relaxed half-lidded soft eyes, serene blissful subtle resting smile, perfectly tranquil and harmoniously relaxed Zen facial composure',
+  신남: 'UNMISTAKABLY EXCITED AND ECSTATIC: wide open laughing mouth with joyful exuberant teeth smile, wide sparkling energetic eyes gleaming with thrills and lively animated cheer, glowing with dynamic happy energy',
+  슬픔: 'UNMISTAKABLY SAD AND POIGNANT: distinctly sorrowful downward-angled eyebrows, glistening glassy tear-filled eyes, tenderly trembling downturned sad lips, profoundly emotional, touchingly sentimental and melancholic expression',
+  피곤: 'UNMISTAKABLY TIRED AND DROWSY: heavy drooping sleepy eyelids, deeply relaxed yawning or soft open drowsy mouth, delightfully cozy, sleepy, exhausted and dreamy resting expression',
+  화남: 'UNMISTAKABLY ANGRY AND FIERCE: sharply lowered furrowed commanding eyebrows, intense piercing fiery gaze, firmly clenched determined jaw, powerful dramatic passionate anger and fierce intensity',
+  긴장: 'UNMISTAKABLY NERVOUS AND ANXIOUS: wide apprehensive darting eyes with raised tense eyebrows, nervously biting or pressing lower lip, visibly shy, tense, cute and flustered bashful expression',
+  자신감: 'UNMISTAKABLY CONFIDENT AND CHARISMATIC: magnetic seductive confident direct gaze, bold captivating smirk, chin held up with poised regal pride, radiating irresistible attractive authority and stylish self-assurance',
+  놀라움: 'UNMISTAKABLY ASTONISHED AND SURPRISED: dramatically wide round eyes, high arched raised eyebrows, visibly dropped open mouth in awe and thrilling astonishment, stunningly expressive shock and wonder',
+  거만: 'UNMISTAKABLY SMUG AND HAUGHTY: pronounced asymmetrical cocky half-smirk, one eyebrow raised high in mockery/pride, tilted head with a boastful teasing side-eye, stylish and aristocratic arrogance',
+  억울함: 'UNMISTAKABLY AGGRIEVED AND POUTING: big glossy pleading puppy-dog eyes brimmed with sorrow, distinctly downturned quivering pouting lower lip, adorable, wronged, unfairly treated and deeply sympathetic look',
+  고민: 'UNMISTAKABLY THOUGHTFUL AND PONDERING: intensely focused pondering gaze, deeply furrowed contemplative brow, mouth slightly pursed in deep concentration, intellectual, serious and intriguing problem-solving countenance',
 };
 
 // Flattering, Beautified Illustration Style Mappings (12 Styles)
@@ -184,7 +184,7 @@ export default async function handler(req, res) {
   }
 }
 
-// Google Gemini Generator with Vivid Natural Emotion & Flattering Retouching
+// Google Gemini Generator with Bold Unmistakable Emotion & Facial Likeness
 async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt }) {
   const mimeMatch = image.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,/);
   const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
@@ -223,18 +223,23 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
     personDescription = 'A charming individual with distinctive eye shape, face contour, and hairstyle';
   }
 
-  // Step 2: Final Masterwork Prompt Prioritizing Personal Likeness + Emotion + Beauty
-  const finalPrompt = `An exceptional artistic portrait that captures the unmistakable personal likeness and facial resemblance of this specific individual:
-[Subject Facial Likeness & Identity Features]:
-${personDescription}
+  // Step 2: Final Masterwork Prompt with Bold Distinct Emotion Transformation + Likeness
+  const finalPrompt = `An extraordinary masterwork artistic portrait capturing the subject with an UNMISTAKABLE, BOLD, AND CLEAR EMOTIONAL EXPRESSION:
 
-[High-Fidelity Resemblance & Emotion Requirement]:
-1. STRICT FACIAL LIKENESS: The portrait must be immediately recognizable as THIS EXACT PERSON. Faithfully preserve their unique eye shape, nose structure, mouth contour, face shape, hairstyle, glasses, and personal facial charm.
-2. NATURAL EMOTIONAL EXPRESSION: Infuse the subject's own face with the expressive emotion: ${emotionPrompt}. Adjust facial muscles, eye smile, and lips to reflect this emotion organically without distorting their true identity.
-3. FLATTERING BEAUTY ENHANCEMENT: Apply high-end portrait polish with smooth luminous skin, flattering studio lighting, and aesthetic facial symmetry, subtly smoothing unflattering shadows or skin blemishes while keeping 100% likeness.
-4. ARTISTIC STYLE: Render in ${stylePrompt}.
+[PRIMARY DIRECTIVE - VIVID EMOTIONAL TRANSFORMATION]:
+The person MUST explicitly, clearly, and unmistakably express this emotion:
+>>> ${emotionPrompt} <<<
+DO NOT produce a neutral or flat expression. The facial muscles, mouth shape, eye widening/narrowing, eyebrow position, and smile lines must clearly and dramatically convey this specific emotion so anyone immediately recognizes what the person is feeling.
 
-[Constraints]: Single subject, centered close-up/bust portrait, masterwork quality, perfect anatomy, no extra people, no text, no watermarks, no warped features.`;
+[SUBJECT IDENTITY & LIKENESS - MUST PRESERVE]:
+Subject facial features: ${personDescription}.
+Faithfully preserve this exact person's identity: eye shape, nose bridge, face structure, hairstyle, hair color, glasses/accessories, and age. Apply the emotion onto THIS individual's unique face.
+
+[ARTISTIC STYLE & FLATTERING BEAUTY RETOUCHING]:
+Style: ${stylePrompt}.
+Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant studio lighting, concealing unflattering blemishes and harsh shadows, perfectly centered single-subject bust portrait, high aesthetic appeal, masterpiece quality.
+
+[Constraints]: Single subject, no extra people, no text, no watermarks, no distorted anatomy.`;
 
   // Step 3: Try Imagen 3 models
   const imagenCandidates = ['imagen-3.0-generate-002', 'imagen-3.0-capability-002', 'imagen-3.0-generate'];
@@ -272,7 +277,7 @@ ${personDescription}
             role: 'user',
             parts: [
               { inlineData: { mimeType, data: base64Data } },
-              { text: `Transform this exact person into a stunning ${stylePrompt} while strictly preserving their exact facial likeness, eye shape, face structure, hairstyle, and unique identity. Apply the expressive emotion: ${emotionPrompt}. Provide natural beauty retouching so they look their best while remaining 100% recognizable as themselves. Return the generated portrait image.` },
+              { text: `Transform this exact person into a stunning ${stylePrompt} while strictly preserving their exact facial likeness and identity. Apply a CLEAR, BOLD, AND DRAMATIC EMOTIONAL EXPRESSION: ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while ensuring the emotion is immediately recognizable. Return the generated portrait image.` },
             ],
           },
         ],
@@ -293,10 +298,10 @@ ${personDescription}
   throw new Error('Gemini/Imagen 이미지 생성에 실패했습니다. Google AI Studio에서 Imagen 3 쿼터 및 설정을 확인해주세요.');
 }
 
-// OpenAI Generator Fallback with Beautification
+// OpenAI Generator Fallback with Vivid Emotion
 async function generateWithOpenAI({ apiKey, image, emotionPrompt, stylePrompt }) {
   const openai = new OpenAI({ apiKey });
-  const prompt = `A gorgeous polished portrait illustration in the style of ${stylePrompt}. Clearly and expressively conveying: ${emotionPrompt}. Flatteringly retouched with radiant smooth skin, aesthetic lighting, charming facial symmetry, while preserving the person's identity, hairstyle, age, and glasses. Centered composition, artistic masterpiece. No harsh blemishes, no extra people, no text, no watermarks.`;
+  const prompt = `A gorgeous polished portrait illustration in the style of ${stylePrompt}. The person MUST clearly and dramatically express: ${emotionPrompt}. Flatteringly retouched with radiant smooth skin, aesthetic lighting, charming facial symmetry, while preserving the person's identity, hairstyle, age, and glasses. Centered composition, artistic masterpiece. No harsh blemishes, no extra people, no text, no watermarks.`;
 
   const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
   const imageBuffer = Buffer.from(base64Data, 'base64');
