@@ -22,20 +22,20 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // Serve built frontend assets directly (production web service)
 app.use(express.static(distPath));
 
-// Emotion Prompt Mappings (12 Emotions)
+// Emotion Prompt Mappings with Vivid, Natural Micro-Expressions (12 Emotions)
 const emotionPrompts = {
-  행복: 'happy, joyful, warm and charming facial expression with a bright lovely smile',
-  평온: 'calm, peaceful, relaxed, serene and gentle facial expression with soft grace',
-  신남: 'excited, energetic, vibrant, cheerful and enthusiastic facial expression full of life',
-  슬픔: 'gentle poignant sadness, melancholic, emotive and deeply nostalgic soft expression',
-  피곤: 'comfortably sleepy, relaxed, soft and cozy mellow facial expression',
-  화남: 'intense, passionate, fierce and charismatic determined facial expression',
-  긴장: 'slightly nervous, shy, cute and cautiously curious expressive look',
-  자신감: 'confident, alluring, poised, charismatic and self-assured charming expression',
-  놀라움: 'amazed, wide-eyed wonder, touched, awe-inspired and sparkling astonished look',
-  거만: 'playful, confident, smug, slightly haughty smirk with proud stylish appeal',
-  억울함: 'touching, sympathetic, aggrieved, adorable pouting and emotional expression',
-  고민: 'deeply thoughtful, philosophical, intellectual, contemplative and focused handsome/pretty expression',
+  행복: 'radiant happy and joyful expression, warm smiling eyes crinkling gently with genuine delight, natural attractive smile lifting the cheeks, glowing with pure pleasant warmth and charm',
+  평온: 'calm, serene and tranquil facial expression, softly relaxed eyelids, peaceful gentle lips with a subtle harmonious resting smile, perfectly relaxed and graceful aura',
+  신남: 'exuberant and vivacious ecstatic expression, wide sparkling animated eyes full of life, bright energetic open smile radiating enthusiastic excitement and cheer',
+  슬픔: 'emotive, poignant and deeply sentimental gentle expression, soft glistening soulful eyes with a touch of melancholy, tenderly sorrowful yet aesthetically delicate and touching',
+  피곤: 'dreamy, comfortably sleepy and relaxed mellow expression, heavy relaxed eyelids, soft cozy resting lips, peaceful and charming tired look',
+  화남: 'fierce, charismatic and intense expression, powerful determined gaze, sharp commanding eyebrows, strong and passionate dramatic presence',
+  긴장: 'shy, charming and bashfully tense expression, slightly widened cautious curious eyes, subtle adorable hesitance, cute and expressive look',
+  자신감: 'magnetic, poised and self-assured charismatic expression, confident direct gaze with captivating eyes, subtle alluring smirk, radiant stylish composure',
+  놀라움: 'delightfully astonished and awe-inspired expression, rounded wide sparkling eyes, gently arched eyebrows, parted lips in wonder and amazed excitement',
+  거만: 'chic, playful and confident haughty smirk, one eyebrow slightly raised, stylish proud side-glance, charismatic fashionable aura',
+  억울함: 'irresistibly touching and sympathetic aggrieved expression, large tender pleading puppy eyes, subtle adorable pout, emotionally expressive and lovely',
+  고민: 'intellectual, deep and captivating contemplative expression, focused reflective gaze, subtly furrowed brow, sharp handsome/beautiful pondering look',
 };
 
 // Flattering, Beautified Illustration Style Mappings (12 Styles)
@@ -121,7 +121,7 @@ app.post('/api/generate-image', async (req, res) => {
               role: 'user',
               parts: [
                 { inlineData: { mimeType, data: base64Data } },
-                { text: 'Analyze this person to create an aesthetically enhanced, beautifully polished artistic portrait. Extract the person\'s recognizable essence: hairstyle, hair color, eye shape, smile, approximate age, glasses/accessories, and face structure. Focus on flattering, attractive, and charming characteristics while preserving their true identity. Write a concise descriptive summary.' },
+                { text: 'Analyze this person\'s unique recognizable appearance: distinctive hairstyle, hair color, eye shape, approximate age, glasses/accessories, and face structure. Focus on flattering, attractive and charming key features to preserve identity in an artistic portrait. Write a concise descriptive summary.' },
               ],
             },
           ],
@@ -137,15 +137,22 @@ app.post('/api/generate-image', async (req, res) => {
     }
 
     if (!personDescription) {
-      personDescription = 'A charming person with distinctive hairstyle, lovely eyes, and appealing facial proportions';
+      personDescription = 'A charming person with distinctive hairstyle, attractive eyes, and appealing facial proportions';
     }
 
-    // Step 2: Final Prompt with Flattering Retouching and Flaw-smoothing
-    const finalPrompt = `A stunning masterwork portrait of a person with the following distinctive features: ${personDescription}.
-Expression: ${emotionPrompt}.
+    // Step 2: Final Masterwork Prompt with Clear Emotion & Flattering Retouching
+    const finalPrompt = `A masterwork artistic portrait of a person with the following recognizable identity: ${personDescription}.
+
+[Emotional Facial Expression - Vivid & Natural]:
+The subject MUST clearly, expressively, and naturally display: ${emotionPrompt}.
+Transform the facial expression, eye shape, eyebrows, and smile organically to make this emotion come alive with realistic depth, warmth, and charm.
+
+[Artistic Style & Flattering Beauty Enhancement]:
 Artistic Style: ${stylePrompt}.
-Aesthetic Quality: Flatteringly retouched, smooth flawless skin, radiant complexion, beautiful studio lighting, elegant facial symmetry and proportions, charming and aesthetically pleasing appearance.
-Key constraints: Single subject portrait, centered composition, preserve recognizable identity, hairstyle, age, and glasses/accessories while providing natural beauty enhancement and artistic polish. No harsh blemishes, no unflattering angles, no text, no captions, no logos, no watermarks, no duplicate people.`;
+Aesthetic Quality: High-end beauty retouching, smooth radiant skin, flattering studio lighting, elegant facial symmetry, naturally concealing blemishes and harsh unflattering shadows while faithfully preserving the person's recognizable essence, hairstyle, age, and glasses/accessories.
+
+[Composition & Constraints]:
+Single subject centered portrait, stunning artistic execution, polished masterpiece. No extra people, no text, no watermarks, no distorted features.`;
 
     let generatedImageBase64 = null;
     let lastError = null;
@@ -190,7 +197,7 @@ Key constraints: Single subject portrait, centered composition, preserve recogni
                 role: 'user',
                 parts: [
                   { inlineData: { mimeType, data: base64Data } },
-                  { text: `Transform this portrait into an aesthetically enhanced, beautifully polished ${stylePrompt} with expression ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while preserving true identity. Return the generated portrait image.` },
+                  { text: `Transform this portrait into an aesthetically enhanced, beautifully polished ${stylePrompt}. Clearly and naturally express the emotion: ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while preserving true identity. Return the generated portrait image.` },
                 ],
               },
             ],
