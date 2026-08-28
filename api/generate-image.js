@@ -1,27 +1,36 @@
 import { GoogleGenAI } from '@google/genai';
 import OpenAI, { toFile } from 'openai';
 
-// Emotion & Style Prompt Mappings
+// Emotion Prompt Mappings (12 Emotions)
 const emotionPrompts = {
-  행복: 'happy, joyful, warm and friendly facial expression with a bright smile',
-  평온: 'calm, peaceful, relaxed and serene facial expression',
-  신남: 'excited, energetic, cheerful and lively enthusiastic facial expression',
-  슬픔: 'gentle sadness, melancholic and emotional nostalgic facial expression',
-  피곤: 'tired, sleepy and slightly exhausted soft facial expression',
-  화남: 'angry, intense, passionate and determined facial expression',
-  긴장: 'slightly nervous, tense and cautiously curious facial expression',
-  자신감: 'confident, composed, poised and self-assured facial expression',
+  행복: 'happy, joyful, warm and charming facial expression with a bright lovely smile',
+  평온: 'calm, peaceful, relaxed, serene and gentle facial expression with soft grace',
+  신남: 'excited, energetic, vibrant, cheerful and enthusiastic facial expression full of life',
+  슬픔: 'gentle poignant sadness, melancholic, emotive and deeply nostalgic soft expression',
+  피곤: 'comfortably sleepy, relaxed, soft and cozy mellow facial expression',
+  화남: 'intense, passionate, fierce and charismatic determined facial expression',
+  긴장: 'slightly nervous, shy, cute and cautiously curious expressive look',
+  자신감: 'confident, alluring, poised, charismatic and self-assured charming expression',
+  놀라움: 'amazed, wide-eyed wonder, touched, awe-inspired and sparkling astonished look',
+  거만: 'playful, confident, smug, slightly haughty smirk with proud stylish appeal',
+  억울함: 'touching, sympathetic, aggrieved, adorable pouting and emotional expression',
+  고민: 'deeply thoughtful, philosophical, intellectual, contemplative and focused handsome/pretty expression',
 };
 
+// Flattering, Beautified Illustration Style Mappings (12 Styles)
 const stylePrompts = {
-  원본: 'natural realistic photographic portrait',
-  수채화: 'beautiful delicate watercolor painting illustration with soft brush strokes',
-  연필화: 'detailed intricate pencil sketch drawing with elegant graphite shading',
-  만화: 'clean modern trendy anime/cartoon illustration with vibrant coloring',
-  팝아트: 'bold colorful Andy Warhol style pop art illustration with high contrast',
-  빈티지: 'warm nostalgic vintage retro illustration with analog texture',
-  파스텔: 'dreamy soft pastel artwork with gentle color palette',
-  흑백드로잉: 'refined elegant black and white ink drawing with fine line art',
+  원본: 'refined high-end studio portrait with flattering soft lighting, radiant smooth skin, natural beauty retouching, high aesthetic appeal',
+  수채화: 'charming and delicate watercolor art illustration, soft painterly pastel washes, graceful and flattering artistic aesthetics',
+  연필화: 'elegant masterwork pencil sketch illustration, fine delicate contours, smooth artistic shading, charming facial features',
+  만화: 'gorgeous modern trendy anime-style digital character illustration, sparkling clear eyes, stylish and beautiful aesthetic',
+  유화: 'classic fine-art oil painting portrait masterpiece, rich textured impasto brushstrokes, warm dramatic lighting, timeless museum quality aesthetic',
+  지브리: 'enchanting Studio Ghibli inspired anime aesthetic illustration, lush warm colors, nostalgic fairy-tale atmosphere, charming and gentle beauty',
+  사이버펑크: 'futuristic cyberpunk neon glow portrait, vibrant holographic reflections, stylish ambient neon lighting, chic high-tech aesthetic',
+  클레이아트: 'cute and adorable 3D claymation miniature figure portrait, charming handcrafted clay texture, playful studio lighting, delightful aesthetic',
+  팝아트: 'vibrant stylish Andy Warhol inspired pop art portrait, bold radiant colors, chic and fashionable aesthetic',
+  빈티지: 'warm nostalgic aesthetic vintage film portrait, romantic retro tones, soft flattering glow and analog charm',
+  파스텔: 'dreamy soft pastel art illustration, fairy-tale color palette, gentle luminous skin tone and lovely aesthetic',
+  흑백드로잉: 'sophisticated refined black and white fine-art ink drawing, graceful aesthetic lines, elegant high-fashion portrait',
 };
 
 function getApiKeys() {
@@ -67,7 +76,7 @@ export default async function handler(req, res) {
     if (!geminiKey && !openaiKey) {
       return res.status(400).json({
         success: false,
-        error: 'API Key 설정이 필요합니다. Vercel 대시보드의 Environment Variables에 GEMINI_API_KEY (또는 OPENAI_API_KEY)를 등록해주세요.',
+        error: 'API Key 설정이 필요합니다. Vercel 대시보드의 Environment Variables에 GEMINI_API_KEY를 등록해주세요.',
       });
     }
 
@@ -106,7 +115,7 @@ export default async function handler(req, res) {
       } catch (geminiError) {
         console.error('Gemini Generation failed:', geminiError);
         
-        // If OpenAI key is also available, try fallback
+        // Fallback to OpenAI if key exists
         if (openaiKey) {
           console.warn('Falling back to OpenAI API...');
           try {
@@ -175,7 +184,7 @@ export default async function handler(req, res) {
   }
 }
 
-// Google Gemini Generator
+// Google Gemini Generator with Beautification & Flattering Style
 async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt }) {
   const mimeMatch = image.match(/^data:([a-zA-Z0-9]+\/[a-zA-Z0-9-.+]+);base64,/);
   const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
@@ -183,7 +192,7 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
 
   const ai = new GoogleGenAI({ apiKey });
 
-  // Step 1: Multimodal Vision Analysis with Gemini Flash
+  // Step 1: Multimodal Vision Analysis with Flattering Feature Extraction
   let personDescription = '';
   const visionModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-2.5-flash'];
   
@@ -196,7 +205,7 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
             role: 'user',
             parts: [
               { inlineData: { mimeType, data: base64Data } },
-              { text: 'Analyze the facial features, eye shape, nose shape, lip shape, face structure, hairstyle, hair color, approximate age, skin tone, accessories (such as glasses), and distinct physical appearance of the person in this image. Write a concise descriptive summary focused on preserving this exact person\'s identity in an artistic portrait.' },
+              { text: 'Analyze this person to create an aesthetically enhanced, beautifully polished artistic portrait. Extract the person\'s recognizable essence: hairstyle, hair color, eye shape, smile, approximate age, glasses/accessories, and face structure. Focus on flattering, attractive, and charming characteristics while preserving their true identity. Write a concise descriptive summary.' },
             ],
           },
         ],
@@ -211,12 +220,17 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
   }
 
   if (!personDescription) {
-    personDescription = 'A recognizable person with individual facial proportions and hairstyle';
+    personDescription = 'A charming person with distinctive hairstyle, lovely eyes, and appealing facial proportions';
   }
 
-  const finalPrompt = `A high quality, masterwork ${stylePrompt} of a person with the following distinctive features: ${personDescription}. Expression: ${emotionPrompt}. Style: ${stylePrompt}. Key constraints: Single subject portrait, centered composition, preserve identical facial characteristics, age, hairstyle, and skin tone. Perfectly polished artwork. No text, no captions, no logos, no watermarks, no duplicate people.`;
+  // Step 2: Final Prompt with Flattering Retouching and Flaw-smoothing
+  const finalPrompt = `A stunning masterwork portrait of a person with the following distinctive features: ${personDescription}.
+Expression: ${emotionPrompt}.
+Artistic Style: ${stylePrompt}.
+Aesthetic Quality: Flatteringly retouched, smooth flawless skin, radiant complexion, beautiful studio lighting, elegant facial symmetry and proportions, charming and aesthetically pleasing appearance.
+Key constraints: Single subject portrait, centered composition, preserve recognizable identity, hairstyle, age, and glasses/accessories while providing natural beauty enhancement and artistic polish. No harsh blemishes, no unflattering angles, no text, no captions, no logos, no watermarks, no duplicate people.`;
 
-  // Step 2: Try Imagen 3 models
+  // Step 3: Try Imagen 3 models
   const imagenCandidates = ['imagen-3.0-generate-002', 'imagen-3.0-capability-002', 'imagen-3.0-generate'];
   for (const candidate of imagenCandidates) {
     try {
@@ -241,7 +255,7 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
     }
   }
 
-  // Step 3: Try Gemini image transformation models
+  // Step 4: Try Gemini image transformation models
   const geminiImageModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3-pro-image'];
   for (const gModel of geminiImageModels) {
     try {
@@ -252,7 +266,7 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
             role: 'user',
             parts: [
               { inlineData: { mimeType, data: base64Data } },
-              { text: `Edit and transform this portrait into a ${stylePrompt} with expression ${emotionPrompt}. Preserve identity. Return the generated portrait image.` },
+              { text: `Transform this portrait into an aesthetically enhanced, beautifully polished ${stylePrompt} with expression ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while preserving true identity. Return the generated portrait image.` },
             ],
           },
         ],
@@ -273,10 +287,10 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
   throw new Error('Gemini/Imagen 이미지 생성에 실패했습니다. Google AI Studio에서 Imagen 3 쿼터 및 설정을 확인해주세요.');
 }
 
-// OpenAI Generator Fallback
+// OpenAI Generator Fallback with Beautification
 async function generateWithOpenAI({ apiKey, image, emotionPrompt, stylePrompt }) {
   const openai = new OpenAI({ apiKey });
-  const prompt = `A polished single-subject portrait illustration of the person in the style of ${stylePrompt}. Facial expression: ${emotionPrompt}. Preserve identity, facial structure, hairstyle, approximate age, and skin tone. High quality masterpiece, centered portrait. No extra people, no text, no watermarks, no logos.`;
+  const prompt = `A gorgeous polished portrait illustration in the style of ${stylePrompt}. Expression: ${emotionPrompt}. Flatteringly retouched with radiant smooth skin, aesthetic lighting, charming facial symmetry, while preserving the person's identity, hairstyle, age, and glasses. Centered composition, artistic masterpiece. No harsh blemishes, no extra people, no text, no watermarks.`;
 
   const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
   const imageBuffer = Buffer.from(base64Data, 'base64');
@@ -295,7 +309,7 @@ async function generateWithOpenAI({ apiKey, image, emotionPrompt, stylePrompt })
       return `data:image/png;base64,${editResponse.data[0].b64_json}`;
     }
   } catch (editError) {
-    console.warn('OpenAI images.edit failed, trying images.generate:', editError.message);
+    console.warn('OpenAI images.edit fallback to images.generate:', editError.message);
   }
 
   const genResponse = await openai.images.generate({

@@ -22,6 +22,10 @@ export default function ImagePreview({
       화남: '😡',
       긴장: '😰',
       자신감: '😎',
+      놀라움: '😲',
+      거만: '😏',
+      억울함: '🥺',
+      고민: '🤔',
     };
     return map[emo] || '✨';
   };
@@ -32,6 +36,10 @@ export default function ImagePreview({
       수채화: '🎨',
       연필화: '✏️',
       만화: '💬',
+      유화: '🖌️',
+      지브리: '🌿',
+      사이버펑크: '⚡',
+      클레이아트: '🧸',
       팝아트: '🌈',
       빈티지: '📻',
       파스텔: '🌸',
@@ -61,7 +69,7 @@ export default function ImagePreview({
   return (
     <div className="result-screen-card animate-fade-in">
       <div className="screen-header">
-        <h2 className="screen-title">오늘의 나</h2>
+        <h2 className="screen-title">완성된 결과물</h2>
         <p className="screen-subtitle">당신의 오늘 감정과 스타일이 담긴 초상화입니다.</p>
       </div>
 

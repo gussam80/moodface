@@ -48,7 +48,7 @@ export default function Camera({ onCaptureComplete, onError }) {
     if (!videoRef.current) return;
     try {
       const rawDataUrl = capturePhoto(videoRef.current);
-      const resized = await resizeImage(rawDataUrl, 1536);
+      const resized = await resizeImage(rawDataUrl, 1024);
       setPreviewImage(resized);
     } catch (err) {
       console.error('Capture error:', err);
@@ -56,8 +56,25 @@ export default function Camera({ onCaptureComplete, onError }) {
     }
   };
 
-  const handleRetake = () => {
+  const handleRetake = async () => {
     setPreviewImage(null);
+    // Ensure camera video is playing and stream is active when returning to camera mode
+    if (videoRef.current) {
+      if (streamRef.current && streamRef.current.active) {
+        videoRef.current.srcObject = streamRef.current;
+        try {
+          await videoRef.current.play();
+          setIsCameraReady(true);
+        } catch (e) {
+          console.warn('Video play error on retake, reinitializing camera:', e);
+          initCamera(facingMode);
+        }
+      } else {
+        initCamera(facingMode);
+      }
+    } else {
+      initCamera(facingMode);
+    }
   };
 
   const handleConfirm = () => {
@@ -80,7 +97,7 @@ export default function Camera({ onCaptureComplete, onError }) {
     const reader = new FileReader();
     reader.onload = async (event) => {
       try {
-        const resized = await resizeImage(event.target.result, 1536);
+        const resized = await resizeImage(event.target.result, 1024);
         setPreviewImage(resized);
       } catch (err) {
         if (onError) onError('이미지 처리 중 오류가 발생했습니다.');
@@ -97,7 +114,48 @@ export default function Camera({ onCaptureComplete, onError }) {
       </div>
 
       <div className="camera-viewport-wrapper">
-        {previewImage ? (
+        {/* Video Feed Container is always kept mounted to preserve stream connection */}
+        <div
+          className="video-feed-container"
+          style={{ display: previewImage ? 'none' : 'flex' }}
+        >
+          <video
+            ref={videoRef}
+            autoPlay
+            playsInline
+            webkit-playsinline="true"
+            muted
+            className={`camera-video-feed ${facingMode === 'user' ? 'mirrored' : ''}`}
+          />
+          {/* Oval Face Guide Overlay */}
+          <div className="face-guide-overlay">
+            <div className="face-guide-oval">
+              <span className="face-guide-text">얼굴을 가이드 안에 맞춰주세요</span>
+            </div>
+          </div>
+
+          {/* Camera Switch Floating Button */}
+          {isCameraReady && (
+            <button
+              type="button"
+              className="camera-switch-btn"
+              onClick={handleToggleCamera}
+              title="카메라 전면/후면 전환"
+            >
+              🔄 {facingMode === 'user' ? '후면 카메라' : '전면 카메라'}
+            </button>
+          )}
+
+          {!isCameraReady && !cameraError && (
+            <div className="camera-loading-overlay">
+              <div className="mini-spinner"></div>
+              <p>카메라 연결 중...</p>
+            </div>
+          )}
+        </div>
+
+        {/* Captured Preview Overlay */}
+        {previewImage && (
           <div className="captured-preview-container">
             <img
               src={previewImage}
@@ -105,42 +163,6 @@ export default function Camera({ onCaptureComplete, onError }) {
               className="captured-preview-image"
             />
             <div className="preview-badge">촬영 완료</div>
-          </div>
-        ) : (
-          <div className="video-feed-container">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              webkit-playsinline="true"
-              muted
-              className={`camera-video-feed ${facingMode === 'user' ? 'mirrored' : ''}`}
-            />
-            {/* Oval Face Guide Overlay */}
-            <div className="face-guide-overlay">
-              <div className="face-guide-oval">
-                <span className="face-guide-text">얼굴을 가이드 안에 맞춰주세요</span>
-              </div>
-            </div>
-
-            {/* Camera Switch Floating Button */}
-            {isCameraReady && (
-              <button
-                type="button"
-                className="camera-switch-btn"
-                onClick={handleToggleCamera}
-                title="카메라 전면/후면 전환"
-              >
-                🔄 {facingMode === 'user' ? '후면 카메라' : '전면 카메라'}
-              </button>
-            )}
-
-            {!isCameraReady && !cameraError && (
-              <div className="camera-loading-overlay">
-                <div className="mini-spinner"></div>
-                <p>카메라 연결 중...</p>
-              </div>
-            )}
           </div>
         )}
       </div>

@@ -9,6 +9,10 @@ const EMOTIONS = [
   { key: '화남', emoji: '😡', label: '화남', desc: '강렬하고 결의에 찬 눈빛' },
   { key: '긴장', emoji: '😰', label: '긴장', desc: '조심스럽고 떨리는 긴장감' },
   { key: '자신감', emoji: '😎', label: '자신감', desc: '당당하고 자신 넘치는 여유' },
+  { key: '놀라움', emoji: '😲', label: '놀라움', desc: '눈이 휘둥그레진 감격과 경이' },
+  { key: '거만', emoji: '😏', label: '거만', desc: '삐딱한 미소와 뽐내는 당당함' },
+  { key: '억울함', emoji: '🥺', label: '억울함', desc: '서럽고 답답한 안타까움' },
+  { key: '고민', emoji: '🤔', label: '고민', desc: '깊은 생각과 진지한 번민' },
 ];
 
 export default function EmotionSelector({
@@ -26,10 +30,10 @@ export default function EmotionSelector({
       </div>
 
       {userImage && (
-        <div className="thumbnail-strip">
-          <div className="thumbnail-container">
-            <img src={userImage} alt="내 원본 사진" className="user-thumbnail" />
-            <span className="thumbnail-tag">촬영된 원본 사진</span>
+        <div className="preview-showcase-container">
+          <div className="preview-showcase-card">
+            <img src={userImage} alt="내 원본 사진" className="preview-showcase-image" />
+            <div className="preview-showcase-badge">📷 촬영된 원본 사진</div>
           </div>
         </div>
       )}
