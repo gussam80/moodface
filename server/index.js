@@ -108,7 +108,7 @@ app.post('/api/generate-image', async (req, res) => {
 
     const ai = new GoogleGenAI({ apiKey });
 
-    // Step 1: Multimodal Vision Analysis with Flattering Feature Extraction
+    // Step 1: Multimodal Vision Analysis with In-Depth Facial Likeness Feature Extraction
     let personDescription = '';
     const visionModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-2.5-flash'];
     
@@ -121,7 +121,7 @@ app.post('/api/generate-image', async (req, res) => {
               role: 'user',
               parts: [
                 { inlineData: { mimeType, data: base64Data } },
-                { text: 'Analyze this person\'s unique recognizable appearance: distinctive hairstyle, hair color, eye shape, approximate age, glasses/accessories, and face structure. Focus on flattering, attractive and charming key features to preserve identity in an artistic portrait. Write a concise descriptive summary.' },
+                { text: 'Perform an in-depth structural facial likeness analysis of the exact person in this photo so an AI portrait generator can reproduce their unmistakable identity and personal likeness. Accurately describe: (1) exact face shape and jawline contours, (2) eye characteristics (eye shape, eyelids, eye size, eyebrow arch and thickness), (3) nose bridge and nose tip shape, (4) lip shape and mouth width, (5) exact hairstyle, bangs, parting, hair volume, color and texture, (6) distinctive features (moles, dimples, facial bone structure, glasses shape/color if present), (7) approximate age and individual facial vibe. Be precise and distinctive.' },
               ],
             },
           ],
@@ -137,22 +137,21 @@ app.post('/api/generate-image', async (req, res) => {
     }
 
     if (!personDescription) {
-      personDescription = 'A charming person with distinctive hairstyle, attractive eyes, and appealing facial proportions';
+      personDescription = 'A charming individual with distinctive eye shape, face contour, and hairstyle';
     }
 
-    // Step 2: Final Masterwork Prompt with Clear Emotion & Flattering Retouching
-    const finalPrompt = `A masterwork artistic portrait of a person with the following recognizable identity: ${personDescription}.
+    // Step 2: Final Masterwork Prompt Prioritizing Personal Likeness + Emotion + Beauty
+    const finalPrompt = `An exceptional artistic portrait that captures the unmistakable personal likeness and facial resemblance of this specific individual:
+[Subject Facial Likeness & Identity Features]:
+${personDescription}
 
-[Emotional Facial Expression - Vivid & Natural]:
-The subject MUST clearly, expressively, and naturally display: ${emotionPrompt}.
-Transform the facial expression, eye shape, eyebrows, and smile organically to make this emotion come alive with realistic depth, warmth, and charm.
+[High-Fidelity Resemblance & Emotion Requirement]:
+1. STRICT FACIAL LIKENESS: The portrait must be immediately recognizable as THIS EXACT PERSON. Faithfully preserve their unique eye shape, nose structure, mouth contour, face shape, hairstyle, glasses, and personal facial charm.
+2. NATURAL EMOTIONAL EXPRESSION: Infuse the subject's own face with the expressive emotion: ${emotionPrompt}. Adjust facial muscles, eye smile, and lips to reflect this emotion organically without distorting their true identity.
+3. FLATTERING BEAUTY ENHANCEMENT: Apply high-end portrait polish with smooth luminous skin, flattering studio lighting, and aesthetic facial symmetry, subtly smoothing unflattering shadows or skin blemishes while keeping 100% likeness.
+4. ARTISTIC STYLE: Render in ${stylePrompt}.
 
-[Artistic Style & Flattering Beauty Enhancement]:
-Artistic Style: ${stylePrompt}.
-Aesthetic Quality: High-end beauty retouching, smooth radiant skin, flattering studio lighting, elegant facial symmetry, naturally concealing blemishes and harsh unflattering shadows while faithfully preserving the person's recognizable essence, hairstyle, age, and glasses/accessories.
-
-[Composition & Constraints]:
-Single subject centered portrait, stunning artistic execution, polished masterpiece. No extra people, no text, no watermarks, no distorted features.`;
+[Constraints]: Single subject, centered close-up/bust portrait, masterwork quality, perfect anatomy, no extra people, no text, no watermarks, no warped features.`;
 
     let generatedImageBase64 = null;
     let lastError = null;
@@ -197,7 +196,7 @@ Single subject centered portrait, stunning artistic execution, polished masterpi
                 role: 'user',
                 parts: [
                   { inlineData: { mimeType, data: base64Data } },
-                  { text: `Transform this portrait into an aesthetically enhanced, beautifully polished ${stylePrompt}. Clearly and naturally express the emotion: ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while preserving true identity. Return the generated portrait image.` },
+                  { text: `Transform this exact person into a stunning ${stylePrompt} while strictly preserving their exact facial likeness, eye shape, face structure, hairstyle, and unique identity. Apply the expressive emotion: ${emotionPrompt}. Provide natural beauty retouching so they look their best while remaining 100% recognizable as themselves. Return the generated portrait image.` },
                 ],
               },
             ],
