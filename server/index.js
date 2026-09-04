@@ -22,20 +22,69 @@ app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 // Serve built frontend assets directly (production web service)
 app.use(express.static(distPath));
 
-// Emotion Prompt Mappings with Vivid, Highly Unmistakable Expressions (12 Emotions)
+// Emotion Prompt Mappings with 24 Highly Expressive & Nuanced Emotional States
 const emotionPrompts = {
-  행복: 'UNMISTAKABLY HAPPY AND JOYFUL: big beaming radiant smile showing clean teeth, deeply smiling crescent-shaped eyes crinkling happily with joyful laugh lines, lifted blushing cheeks, glowing with pure vibrant cheerfulness',
-  평온: 'UNMISTAKABLY CALM AND SERENE: peacefully closed or gently relaxed half-lidded soft eyes, serene blissful subtle resting smile, perfectly tranquil and harmoniously relaxed Zen facial composure',
-  신남: 'UNMISTAKABLY EXCITED AND ECSTATIC: wide open laughing mouth with joyful exuberant teeth smile, wide sparkling energetic eyes gleaming with thrills and lively animated cheer, glowing with dynamic happy energy',
-  슬픔: 'UNMISTAKABLY SAD AND POIGNANT: distinctly sorrowful downward-angled eyebrows, glistening glassy tear-filled eyes, tenderly trembling downturned sad lips, profoundly emotional, touchingly sentimental and melancholic expression',
-  피곤: 'UNMISTAKABLY TIRED AND DROWSY: heavy drooping sleepy eyelids, deeply relaxed yawning or soft open drowsy mouth, delightfully cozy, sleepy, exhausted and dreamy resting expression',
-  화남: 'UNMISTAKABLY ANGRY AND FIERCE: sharply lowered furrowed commanding eyebrows, intense piercing fiery gaze, firmly clenched determined jaw, powerful dramatic passionate anger and fierce intensity',
-  긴장: 'UNMISTAKABLY NERVOUS AND ANXIOUS: wide apprehensive darting eyes with raised tense eyebrows, nervously biting or pressing lower lip, visibly shy, tense, cute and flustered bashful expression',
-  자신감: 'UNMISTAKABLY CONFIDENT AND CHARISMATIC: magnetic seductive confident direct gaze, bold captivating smirk, chin held up with poised regal pride, radiating irresistible attractive authority and stylish self-assurance',
-  놀라움: 'UNMISTAKABLY ASTONISHED AND SURPRISED: dramatically wide round eyes, high arched raised eyebrows, visibly dropped open mouth in awe and thrilling astonishment, stunningly expressive shock and wonder',
-  거만: 'UNMISTAKABLY SMUG AND HAUGHTY: pronounced asymmetrical cocky half-smirk, one eyebrow raised high in mockery/pride, tilted head with a boastful teasing side-eye, stylish and aristocratic arrogance',
-  억울함: 'UNMISTAKABLY AGGRIEVED AND POUTING: big glossy pleading puppy-dog eyes brimmed with sorrow, distinctly downturned quivering pouting lower lip, adorable, wronged, unfairly treated and deeply sympathetic look',
-  고민: 'UNMISTAKABLY THOUGHTFUL AND PONDERING: intensely focused pondering gaze, deeply furrowed contemplative brow, mouth slightly pursed in deep concentration, intellectual, serious and intriguing problem-solving countenance',
+  // 1. 행복해요
+  '행복해요': 'CLEARLY AND RADIANTLY HAPPY: big beaming cheerful smile showing clean teeth, deeply smiling crescent-shaped eyes crinkling happily with joyful laugh lines, lifted rosy cheeks, glowing with vibrant warmth and pure happiness',
+  // 2. 신나요
+  '신나요': 'HIGHLY ENERGETIC AND EXCITED: ecstatic exuberant wide open-mouth laughing smile, wide sparkling thrilled eyes gleaming with thrills and lively animated electricity, full of playful cheer',
+  // 3. 사랑스러워요
+  '사랑스러워요': 'LOVELY AND ADORINGLY AFFECTIONATE: sweet gentle romantic smile, soft dreamy sparkling eyes filled with tender warmth and blushing love, heart-melting affectionate and endearing look',
+  // 4. 편안해요
+  '편안해요': 'PEACEFUL, CALM AND SERENE: softly relaxed gentle half-lidded eyes, tranquil gentle resting smile, harmoniously peaceful and soothing Zen relaxed facial composure',
+  // 5. 자신 있어요
+  '자신 있어요': 'BOLDLY CONFIDENT AND EMPOWERED: magnetic piercing direct eye contact with poised self-assurance, charismatic subtle confident smirk, head tilted slightly high with proud capable authority',
+  // 6. 기대돼요
+  '기대돼요': 'THRILLED AND EAGERLY ANTICIPATING: wide sparkling eyes gleaming with wonder and curiosity, enthusiastic eager sweet smile, full of joyful anticipation and hopeful excitement',
+  // 7. 감사해요
+  '감사해요': 'DEEPLY GRATEFUL AND TOUCHED: warm sincere heartfelt smile, soft moist eyes glowing with deep appreciation and touching gratitude, humble and deeply heartwarming expression',
+  // 8. 즐거워요
+  '즐거워요': 'DELIGHTFULLY PLAYFUL AND CHEERFUL: joyful giggling smile, twinkling amused eyes, vibrant celebratory laughter full of fun, humor and delightful charm',
+  // 9. 괜찮아요
+  '괜찮아요': 'PLEASANT AND GENTLE: mild polite soft smile, relaxed friendly neutral eyes, reassuring and comfortable composed demeanor',
+  // 10. 그냥 그래요
+  '그냥 그래요': 'SUBTLY INDIFFERENT AND BLASÉ: neutral straight resting lips, unbothered calm plain gaze, understated nonchalant ordinary resting expression',
+  // 11. 고민돼요
+  '고민돼요': 'DEEPLY CONTEMPLATIVE AND PONDERING: intellectually focused searching eyes looking thoughtfully, gently furrowed brow, slightly pursed thinking lips, deep problem-solving expression',
+  // 12. 말하기 어려워요
+  '말하기 어려워요': 'HESITANT, SHY AND RESERVED: softly pressed tight lips, slightly averted hesitant eyes, subtle bashful pensive reluctance, quiet and complex introverted expression',
+  // 13. 지쳤어요
+  '지쳤어요': 'COMPLETELY DRAINED AND EXHAUSTED: heavily drooping weary eyelids, tired relaxed sighed lips, visibly depleted soft posture seeking sweet rest, drained yet gentle expression',
+  // 14. 피곤해요
+  '피곤해요': 'DROWSY, SLEEPY AND LETHARGIC: half-closed sleepy heavy eyes, cozy yawning or softly parted sleepy lips, completely relaxed and drowsy bedtime expression',
+  // 15. 혼란스러워요
+  '혼란스러워요': 'PUZZLED AND UTTERLY CONFUSED: unevenly tilted eyebrows, squinted bewildered questioning eyes, slightly parted bewildered lips, visibly perplexed and disoriented expression',
+  // 16. 걱정돼요
+  '걱정돼요': 'WORRIED AND APPREHENSIVE: furrowed raised inner eyebrows, softly anxious pleading eyes, tense uncertain mouth, touchingly concerned and caring worried look',
+  // 17. 슬퍼요
+  '슬퍼요': 'GENTLY SAD AND POIGNANT: sorrowful downturned eyebrows, glistening glossy tearful eyes, tenderly trembling sad lips, poignant and touching melancholic beauty',
+  // 18. 속상해요
+  '속상해요': 'DISAPPOINTED AND UPSET: slightly pouting upset lips, downcast frustrated wounded eyes, subtle furrow of dejection and regret, emotionally wronged look',
+  // 19. 외로워요
+  '외로워요': 'LONELY, SOULFUL AND SOLITARY: melancholic wistful eyes staring into the distance, vulnerable subtle sad mouth, delicate longing and solitary emotional atmosphere',
+  // 20. 화가 나요
+  '화가 나요': 'FIERCE, INDIGNANT AND ANGRY: sharply lowered furrowed commanding eyebrows, intense burning fiery gaze, firmly clenched furious jaw, powerful dramatic anger',
+  // 21. 답답해요
+  '답답해요': 'FRUSTRATED AND SUFFOCATED: tightly pressed frustrated lips, exasperated tense eyes, clenched jaw holding back a sigh, intense stifled annoyance and stress',
+  // 22. 힘들어요
+  '힘들어요': 'OVERWHELMED AND STRUGGLING: painfully strained tight eyes, fatigued trembling mouth holding back emotion, burdened and weary yet touching resilience',
+  // 23. 너무 속상해요
+  '너무 속상해요': 'HEARTBROKEN AND TEARFUL: deeply crying sorrowful face, visible glistening tears streaming, openly trembling sorrowful sobbing lips, intensely grieving and heartbroken expression',
+  // 24. 불안해요
+  '불안해요': 'ANXIOUS, FEARFUL AND TENSE: wide nervous darting eyes with raised tense eyebrows, nervously biting lower lip, visibly trembling and fearful uneasy look',
+  // Legacy short key fallbacks
+  행복: 'CLEARLY AND RADIANTLY HAPPY: big beaming cheerful smile showing clean teeth, deeply smiling crescent-shaped eyes crinkling happily, glowing with vibrant warmth and pure happiness',
+  평온: 'PEACEFUL, CALM AND SERENE: softly relaxed gentle half-lidded eyes, tranquil gentle resting smile, harmoniously peaceful and soothing Zen relaxed facial composure',
+  신남: 'HIGHLY ENERGETIC AND EXCITED: ecstatic exuberant wide open-mouth laughing smile, wide sparkling thrilled eyes beaming with dynamic joyful electricity',
+  슬픔: 'GENTLY SAD AND POIGNANT: sorrowful downturned eyebrows, glistening glossy tearful eyes, tenderly trembling sad lips, poignant and touching melancholic beauty',
+  피곤: 'DROWSY, SLEEPY AND LETHARGIC: half-closed sleepy heavy eyes, cozy yawning or softly parted sleepy lips, completely relaxed and drowsy expression',
+  화남: 'FIERCE, INDIGNANT AND ANGRY: sharply lowered furrowed commanding eyebrows, intense burning fiery gaze, firmly clenched furious jaw, powerful dramatic anger',
+  긴장: 'ANXIOUS, FEARFUL AND TENSE: wide nervous darting eyes with raised tense eyebrows, nervously biting lower lip, visibly trembling and fearful uneasy look',
+  자신감: 'BOLDLY CONFIDENT AND EMPOWERED: magnetic piercing direct eye contact with poised self-assurance, charismatic subtle confident smirk',
+  놀라움: 'UNMISTAKABLY ASTONISHED AND SURPRISED: dramatically wide round eyes, high arched raised eyebrows, visibly dropped open mouth in awe and thrilling astonishment',
+  거만: 'UNMISTAKABLY SMUG AND HAUGHTY: pronounced asymmetrical cocky half-smirk, one eyebrow raised high in mockery/pride, tilted head with a boastful teasing side-eye',
+  억울함: 'UNMISTAKABLY AGGRIEVED AND POUTING: big glossy pleading puppy-dog eyes brimmed with sorrow, distinctly downturned quivering pouting lower lip',
+  고민: 'DEEPLY CONTEMPLATIVE AND PONDERING: intellectually focused searching eyes looking thoughtfully, gently furrowed brow, slightly pursed thinking lips',
 };
 
 // Flattering, Beautified Illustration Style Mappings (12 Styles)

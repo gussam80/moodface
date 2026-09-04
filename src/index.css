@@ -533,7 +533,124 @@ body {
   font-size: 1rem;
 }
 
-/* Emotion Grid */
+/* 24 Emotion Grid */
+.emotion-grid-24 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.emotion-card-24 {
+  border-radius: 16px;
+  padding: 12px 6px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: center;
+  min-height: 110px;
+  background: #FFFFFF;
+  border: 2px solid #E5E7EB;
+}
+
+/* Category Colorful Card Borders & Backgrounds inspired by reference */
+.emotion-card-24.emotion-happy {
+  border-color: #FDE047;
+  background: #FFFDF0;
+}
+.emotion-card-24.emotion-love {
+  border-color: #F472B6;
+  background: #FDF2F8;
+}
+.emotion-card-24.emotion-calm {
+  border-color: #6EE7B7;
+  background: #F0FDF4;
+}
+.emotion-card-24.emotion-confidence {
+  border-color: #C084FC;
+  background: #FAF5FF;
+}
+.emotion-card-24.emotion-neutral {
+  border-color: #D1D5DB;
+  background: #F9FAFB;
+}
+.emotion-card-24.emotion-thought {
+  border-color: #FDBA74;
+  background: #FFF7ED;
+}
+.emotion-card-24.emotion-tired {
+  border-color: #CBD5E1;
+  background: #F8FAFC;
+}
+.emotion-card-24.emotion-confused {
+  border-color: #FDE047;
+  background: #FEFCE8;
+}
+.emotion-card-24.emotion-anxious {
+  border-color: #7DD3FC;
+  background: #F0F9FF;
+}
+.emotion-card-24.emotion-sad {
+  border-color: #93C5FD;
+  background: #EFF6FF;
+}
+.emotion-card-24.emotion-angry {
+  border-color: #FCA5A5;
+  background: #FEF2F2;
+}
+
+.emotion-card-24:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.emotion-card-24.selected {
+  background: linear-gradient(180deg, #FAF5FF 0%, #FFFFFF 100%) !important;
+  border-color: var(--primary-purple) !important;
+  border-width: 2.5px !important;
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28) !important;
+  transform: translateY(-3px) scale(1.03) !important;
+}
+
+.emotion-emoji-24 {
+  font-size: 1.95rem;
+  line-height: 1.1;
+  transition: transform 0.2s ease;
+  margin-bottom: 2px;
+}
+
+.emotion-card-24:hover .emotion-emoji-24,
+.emotion-card-24.selected .emotion-emoji-24 {
+  transform: scale(1.15);
+}
+
+.emotion-name-24 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1F2937;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.emotion-card-24.selected .emotion-name-24 {
+  color: var(--primary-purple);
+  font-weight: 800;
+}
+
+.emotion-desc-24 {
+  font-size: 0.70rem;
+  color: #6B7280;
+  line-height: 1.2;
+  margin-top: 2px;
+  word-break: keep-all;
+}
+
+/* Legacy Emotion Grid (backward compatibility) */
 .emotion-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1093,6 +1210,29 @@ body {
   .face-guide-oval {
     width: 68%;
     height: 65%;
+  }
+
+  .emotion-grid-24 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .emotion-card-24 {
+    padding: 10px 4px 8px 4px;
+    border-radius: 14px;
+    min-height: 98px;
+  }
+
+  .emotion-emoji-24 {
+    font-size: 1.7rem;
+  }
+
+  .emotion-name-24 {
+    font-size: 0.86rem;
+  }
+
+  .emotion-desc-24 {
+    font-size: 0.65rem;
   }
 
   .emotion-grid {

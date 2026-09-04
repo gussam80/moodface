@@ -1,18 +1,37 @@
 import React from 'react';
 
 const EMOTIONS = [
-  { key: '행복', emoji: '😊', label: '행복', desc: '따뜻하고 밝은 미소' },
-  { key: '평온', emoji: '😌', label: '평온', desc: '차분하고 편안한 표정' },
-  { key: '신남', emoji: '🤩', label: '신남', desc: '생기 넘치고 활기찬 에너지' },
-  { key: '슬픔', emoji: '😢', label: '슬픔', desc: '은은하고 감성적인 아련함' },
-  { key: '피곤', emoji: '😴', label: '피곤', desc: '나른하고 살짝 지친 하루' },
-  { key: '화남', emoji: '😡', label: '화남', desc: '강렬하고 결의에 찬 눈빛' },
-  { key: '긴장', emoji: '😰', label: '긴장', desc: '조심스럽고 떨리는 긴장감' },
-  { key: '자신감', emoji: '😎', label: '자신감', desc: '당당하고 자신 넘치는 여유' },
-  { key: '놀라움', emoji: '😲', label: '놀라움', desc: '눈이 휘둥그레진 감격과 경이' },
-  { key: '거만', emoji: '😏', label: '거만', desc: '삐딱한 미소와 뽐내는 당당함' },
-  { key: '억울함', emoji: '🥺', label: '억울함', desc: '서럽고 답답한 안타까움' },
-  { key: '고민', emoji: '🤔', label: '고민', desc: '깊은 생각과 진지한 번민' },
+  // Row 1: 긍정 & 활기
+  { key: '행복해요', emoji: '😊', label: '행복해요', desc: '기분이 좋고 즐거워요', category: 'happy' },
+  { key: '신나요', emoji: '😆', label: '신나요', desc: '에너지가 넘치고 신나요', category: 'happy' },
+  { key: '사랑스러워요', emoji: '🥰', label: '사랑스러워요', desc: '마음이 따뜻하고 몽글몽글해요', category: 'love' },
+  { key: '편안해요', emoji: '😌', label: '편안해요', desc: '마음이 차분하고 평화로워요', category: 'calm' },
+  { key: '자신 있어요', emoji: '😎', label: '자신 있어요', desc: '무엇이든 해낼 수 있을 것 같아요', category: 'confidence' },
+  { key: '기대돼요', emoji: '🤩', label: '기대돼요', desc: '앞으로 일어날 일이 설레요', category: 'happy' },
+
+  // Row 2: 기쁨 & 안정 & 사색
+  { key: '감사해요', emoji: '💖', label: '감사해요', desc: '고마운 마음이 가득해요', category: 'love' },
+  { key: '즐거워요', emoji: '🥳', label: '즐거워요', desc: '재미있고 웃음이 절로 나와요', category: 'happy' },
+  { key: '괜찮아요', emoji: '🙂', label: '괜찮아요', desc: '별다른 일 없이 무난해요', category: 'calm' },
+  { key: '그냥 그래요', emoji: '😐', label: '그냥 그래요', desc: '특별한 느낌 없이 평범해요', category: 'neutral' },
+  { key: '고민돼요', emoji: '🤔', label: '고민돼요', desc: '어떻게 해야 할지 생각이 많아요', category: 'thought' },
+  { key: '말하기 어려워요', emoji: '😶', label: '말하기 어려워요', desc: '마음을 말로 설명하기 힘들어요', category: 'neutral' },
+
+  // Row 3: 지침 & 불안 & 슬픔
+  { key: '지쳤어요', emoji: '🫠', label: '지쳤어요', desc: '힘이 빠지고 쉬고 싶어요', category: 'tired' },
+  { key: '피곤해요', emoji: '😴', label: '피곤해요', desc: '잠이 오고 몸이 무거워요', category: 'tired' },
+  { key: '혼란스러워요', emoji: '😵‍💫', label: '혼란스러워요', desc: '마음이 뒤죽박죽 헷갈려요', category: 'confused' },
+  { key: '걱정돼요', emoji: '😟', label: '걱정돼요', desc: '마음 한구석이 불안하고 걱정돼요', category: 'anxious' },
+  { key: '슬퍼요', emoji: '😢', label: '슬퍼요', desc: '눈물이 날 것 같고 마음이 아파요', category: 'sad' },
+  { key: '속상해요', emoji: '😞', label: '속상해요', desc: '내 뜻대로 되지 않아 서운해요', category: 'sad' },
+
+  // Row 4: 외로움 & 분노 & 괴로움
+  { key: '외로워요', emoji: '🥺', label: '외로워요', desc: '혼자인 것 같고 쓸쓸해요', category: 'sad' },
+  { key: '화가 나요', emoji: '😡', label: '화가 나요', desc: '참기 힘들 정도로 분노가 치밀어요', category: 'angry' },
+  { key: '답답해요', emoji: '😤', label: '답답해요', desc: '가슴이 꽉 막힌 것처럼 답답해요', category: 'angry' },
+  { key: '힘들어요', emoji: '😫', label: '힘들어요', desc: '견디기 버겁고 벅찬 느낌이에요', category: 'tired' },
+  { key: '너무 속상해요', emoji: '😭', label: '너무 속상해요', desc: '가슴이 무너질 듯이 괴롭고 슬퍼요', category: 'sad' },
+  { key: '불안해요', emoji: '😰', label: '불안해요', desc: '안 좋은 일이 생길까 두려워요', category: 'anxious' },
 ];
 
 export default function EmotionSelector({
@@ -26,7 +45,7 @@ export default function EmotionSelector({
     <div className="selector-screen-card animate-fade-in">
       <div className="screen-header">
         <h2 className="screen-title">오늘 나는 어떤 기분인가요?</h2>
-        <p className="screen-subtitle">얼굴에 담고 싶은 오늘의 감정을 선택해보세요.</p>
+        <p className="screen-subtitle">얼굴에 담고 싶은 오늘의 감정을 선택해보세요. (총 24가지)</p>
       </div>
 
       {userImage && (
@@ -38,19 +57,19 @@ export default function EmotionSelector({
         </div>
       )}
 
-      <div className="emotion-grid">
+      <div className="emotion-grid-24">
         {EMOTIONS.map((item) => {
           const isSelected = selectedEmotion === item.key;
           return (
             <button
               key={item.key}
               type="button"
-              className={`emotion-card ${isSelected ? 'selected' : ''}`}
+              className={`emotion-card-24 emotion-${item.category} ${isSelected ? 'selected' : ''}`}
               onClick={() => onSelectEmotion(item.key)}
             >
-              <span className="emotion-emoji">{item.emoji}</span>
-              <span className="emotion-name">{item.label}</span>
-              <span className="emotion-desc">{item.desc}</span>
+              <span className="emotion-emoji-24">{item.emoji}</span>
+              <span className="emotion-name-24">{item.label}</span>
+              <span className="emotion-desc-24">{item.desc}</span>
             </button>
           );
         })}
