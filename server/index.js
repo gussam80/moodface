@@ -159,8 +159,15 @@ app.post('/api/generate-image', async (req, res) => {
 
     // Step 1: Multimodal Vision Analysis with In-Depth Facial Likeness Feature Extraction
     let personDescription = '';
-    const visionModels = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.7-flash', 'gemini-2.5-flash'];
+    const visionModels = [
+      'gemini-2.5-flash',
+      'gemini-1.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-pro',
+      'gemini-3.6-flash',
+    ];
     
+    let lastVisionError = null;
     for (const vModel of visionModels) {
       try {
         const visionResponse = await ai.models.generateContent({
@@ -182,6 +189,7 @@ app.post('/api/generate-image', async (req, res) => {
         }
       } catch (visionError) {
         console.warn(`Vision model ${vModel} failed:`, visionError.message);
+        lastVisionError = visionError;
       }
     }
 
@@ -210,8 +218,16 @@ Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant
     let generatedImageBase64 = null;
     let lastError = null;
 
-    // Step 3: Try Imagen 3 models
-    const imagenCandidates = ['imagen-3.0-generate-002', 'imagen-3.0-capability-002', 'imagen-3.0-generate'];
+    // Step 3: Try Imagen 3 models with exhaustive fallback
+    const imagenCandidates = [
+      'imagen-3.0-generate-002',
+      'imagen-3.0-generate-001',
+      'imagen-3.0-fast-generate-001',
+      'imagen-3.0-capability-002',
+      'imagen-3.0-generate',
+      'imagegeneration@006',
+      'imagegeneration@005',
+    ];
     for (const candidate of imagenCandidates) {
       try {
         const imagenResponse = await ai.models.generateImages({
@@ -240,7 +256,7 @@ Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant
 
     // Step 4: Try Gemini image transformation models
     if (!generatedImageBase64) {
-      const geminiImageModels = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image', 'gemini-3-pro-image'];
+      const geminiImageModels = ['gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3-pro-image'];
       for (const gModel of geminiImageModels) {
         try {
           const res = await ai.models.generateContent({
@@ -274,10 +290,22 @@ Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant
 
     if (!generatedImageBase64) {
       console.error('All image generation models failed. Last error:', lastError);
-      const errMsg = lastError?.message || '';
+      const rawErr = lastError?.message || lastVisionError?.message || '';
+      let helpfulMessage = 'Google Gemini/Imagen 이미지 생성에 실패했습니다.';
+
+      if (rawErr.includes('403') || rawErr.includes('PERMISSION_DENIED') || rawErr.includes('ACCESS_DENIED')) {
+        helpfulMessage = 'Google AI Studio 계정에 Imagen 3 이미지 생성 권한이 필요합니다. Google AI Studio(https://aistudio.google.com/)에서 결제 계정(Billing)을 연동하거나 새 API 키를 발급받아 환경변수에 등록해주세요.';
+      } else if (rawErr.includes('429') || rawErr.includes('RESOURCE_EXHAUSTED') || rawErr.includes('Quota exceeded')) {
+        helpfulMessage = 'Google AI Studio 무료 쿼터(호출 한도)가 초과되었습니다. 잠시 후 다시 시도하거나 유료 결제 플랜을 연동해주세요.';
+      } else if (rawErr.includes('API_KEY_INVALID') || rawErr.includes('API key not valid')) {
+        helpfulMessage = '등록된 Google Gemini API Key가 유효하지 않습니다. 올바른 API 키를 등록해주세요.';
+      } else if (rawErr) {
+        helpfulMessage = `Google AI Studio 응답: ${rawErr}`;
+      }
+
       return res.status(500).json({
         success: false,
-        error: `이미지 생성에 실패했습니다: ${errMsg || '유효한 이미지 결과를 받지 못했습니다.'}`,
+        error: helpfulMessage,
       });
     }
 
