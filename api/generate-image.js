@@ -244,11 +244,12 @@ async function generateWithGemini({ apiKey, image, emotionPrompt, stylePrompt })
   // Step 1: Multimodal Vision Analysis with In-Depth Facial Likeness Feature Extraction
   let personDescription = '';
   const visionModels = [
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-flash-latest',
+    'gemini-2.5-flash-lite',
     'gemini-2.5-flash',
     'gemini-1.5-flash',
-    'gemini-2.0-flash',
-    'gemini-1.5-pro',
-    'gemini-3.6-flash',
   ];
   
   let lastVisionError = null;
@@ -298,44 +299,14 @@ Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant
 
 [Constraints]: Single subject, no extra people, no text, no watermarks, no distorted anatomy.`;
 
-  // Step 3: Try Imagen 3 models with exhaustive fallback
-  const imagenCandidates = [
-    'imagen-3.0-generate-002',
-    'imagen-3.0-generate-001',
-    'imagen-3.0-fast-generate-001',
-    'imagen-3.0-capability-002',
-    'imagen-3.0-generate',
-    'imagegeneration@006',
-    'imagegeneration@005',
+  // Step 3: Try High-Speed Native Gemini Image Models First (Fastest & Fully Supported)
+  const geminiImageModels = [
+    'gemini-3.1-flash-image',
+    'gemini-2.5-flash-image',
+    'gemini-3-pro-image',
+    'gemini-3.1-flash-image-preview',
+    'gemini-3.1-flash-lite-image',
   ];
-  let lastImagenError = null;
-
-  for (const candidate of imagenCandidates) {
-    try {
-      const imagenResponse = await ai.models.generateImages({
-        model: candidate,
-        prompt: finalPrompt,
-        config: {
-          numberOfImages: 1,
-          outputMimeType: 'image/jpeg',
-          aspectRatio: '1:1',
-        },
-      });
-
-      if (imagenResponse.generatedImages && imagenResponse.generatedImages[0]) {
-        const bytes = imagenResponse.generatedImages[0].image?.imageBytes;
-        if (bytes) {
-          return `data:image/jpeg;base64,${bytes}`;
-        }
-      }
-    } catch (iErr) {
-      console.warn(`Imagen candidate ${candidate} failed:`, iErr.message);
-      lastImagenError = iErr;
-    }
-  }
-
-  // Step 4: Try Gemini image transformation models
-  const geminiImageModels = ['gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3-pro-image'];
   for (const gModel of geminiImageModels) {
     try {
       const res = await ai.models.generateContent({
@@ -360,6 +331,40 @@ Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant
       }
     } catch (gErr) {
       console.warn(`Gemini image model ${gModel} failed:`, gErr.message);
+    }
+  }
+
+  // Step 4: Fallback to Imagen 3 if Gemini image models are unavailable
+  const imagenCandidates = [
+    'imagen-3.0-generate-002',
+    'imagen-3.0-generate-001',
+    'imagen-3.0-fast-generate-001',
+    'imagen-3.0-capability-002',
+    'imagen-3.0-generate',
+  ];
+  let lastImagenError = null;
+
+  for (const candidate of imagenCandidates) {
+    try {
+      const imagenResponse = await ai.models.generateImages({
+        model: candidate,
+        prompt: finalPrompt,
+        config: {
+          numberOfImages: 1,
+          outputMimeType: 'image/jpeg',
+          aspectRatio: '1:1',
+        },
+      });
+
+      if (imagenResponse.generatedImages && imagenResponse.generatedImages[0]) {
+        const bytes = imagenResponse.generatedImages[0].image?.imageBytes;
+        if (bytes) {
+          return `data:image/jpeg;base64,${bytes}`;
+        }
+      }
+    } catch (iErr) {
+      console.warn(`Imagen candidate ${candidate} failed:`, iErr.message);
+      lastImagenError = iErr;
     }
   }
 

@@ -160,11 +160,12 @@ app.post('/api/generate-image', async (req, res) => {
     // Step 1: Multimodal Vision Analysis with In-Depth Facial Likeness Feature Extraction
     let personDescription = '';
     const visionModels = [
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-flash-latest',
+      'gemini-2.5-flash-lite',
       'gemini-2.5-flash',
       'gemini-1.5-flash',
-      'gemini-2.0-flash',
-      'gemini-1.5-pro',
-      'gemini-3.6-flash',
     ];
     
     let lastVisionError = null;
@@ -218,71 +219,75 @@ Quality: Flattering portrait retouching, smooth luminous porcelain skin, radiant
     let generatedImageBase64 = null;
     let lastError = null;
 
-    // Step 3: Try Imagen 3 models with exhaustive fallback
-    const imagenCandidates = [
-      'imagen-3.0-generate-002',
-      'imagen-3.0-generate-001',
-      'imagen-3.0-fast-generate-001',
-      'imagen-3.0-capability-002',
-      'imagen-3.0-generate',
-      'imagegeneration@006',
-      'imagegeneration@005',
+    // Step 3: Try High-Speed Native Gemini Image Models First (Fastest & Fully Supported)
+    const geminiImageModels = [
+      'gemini-3.1-flash-image',
+      'gemini-2.5-flash-image',
+      'gemini-3-pro-image',
+      'gemini-3.1-flash-image-preview',
+      'gemini-3.1-flash-lite-image',
     ];
-    for (const candidate of imagenCandidates) {
+    for (const gModel of geminiImageModels) {
       try {
-        const imagenResponse = await ai.models.generateImages({
-          model: candidate,
-          prompt: finalPrompt,
-          config: {
-            numberOfImages: 1,
-            outputMimeType: 'image/jpeg',
-            aspectRatio: '1:1',
-          },
+        const res = await ai.models.generateContent({
+          model: gModel,
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { inlineData: { mimeType, data: base64Data } },
+                { text: `Transform this exact person into a stunning ${stylePrompt} while strictly preserving their exact facial likeness and identity. Apply a CLEAR, BOLD, AND DRAMATIC EMOTIONAL EXPRESSION: ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while ensuring the emotion is immediately recognizable. Return the generated portrait image.` },
+              ],
+            },
+          ],
         });
 
-        if (imagenResponse.generatedImages && imagenResponse.generatedImages[0]) {
-          const imgObj = imagenResponse.generatedImages[0];
-          const bytes = imgObj.image?.imageBytes;
-          if (bytes) {
-            generatedImageBase64 = `data:image/jpeg;base64,${bytes}`;
+        const parts = res.candidates?.[0]?.content?.parts || [];
+        for (const p of parts) {
+          if (p.inlineData?.data) {
+            const mime = p.inlineData.mimeType || 'image/jpeg';
+            generatedImageBase64 = `data:${mime};base64,${p.inlineData.data}`;
             break;
           }
         }
+        if (generatedImageBase64) break;
       } catch (err) {
-        console.warn(`Imagen candidate ${candidate} failed:`, err.message);
+        console.warn(`Gemini image model ${gModel} failed:`, err.message);
         lastError = err;
       }
     }
 
-    // Step 4: Try Gemini image transformation models
+    // Step 4: Fallback to Imagen 3 if Gemini image models are unavailable
     if (!generatedImageBase64) {
-      const geminiImageModels = ['gemini-2.5-flash-image', 'gemini-3.1-flash-image', 'gemini-3-pro-image'];
-      for (const gModel of geminiImageModels) {
+      const imagenCandidates = [
+        'imagen-3.0-generate-002',
+        'imagen-3.0-generate-001',
+        'imagen-3.0-fast-generate-001',
+        'imagen-3.0-capability-002',
+        'imagen-3.0-generate',
+      ];
+      for (const candidate of imagenCandidates) {
         try {
-          const res = await ai.models.generateContent({
-            model: gModel,
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  { inlineData: { mimeType, data: base64Data } },
-                  { text: `Transform this exact person into a stunning ${stylePrompt} while strictly preserving their exact facial likeness and identity. Apply a CLEAR, BOLD, AND DRAMATIC EMOTIONAL EXPRESSION: ${emotionPrompt}. Flatteringly smooth skin, enhance facial charm and symmetry while ensuring the emotion is immediately recognizable. Return the generated portrait image.` },
-                ],
-              },
-            ],
+          const imagenResponse = await ai.models.generateImages({
+            model: candidate,
+            prompt: finalPrompt,
+            config: {
+              numberOfImages: 1,
+              outputMimeType: 'image/jpeg',
+              aspectRatio: '1:1',
+            },
           });
 
-          const parts = res.candidates?.[0]?.content?.parts || [];
-          for (const p of parts) {
-            if (p.inlineData?.data) {
-              const mime = p.inlineData.mimeType || 'image/jpeg';
-              generatedImageBase64 = `data:${mime};base64,${p.inlineData.data}`;
+          if (imagenResponse.generatedImages && imagenResponse.generatedImages[0]) {
+            const imgObj = imagenResponse.generatedImages[0];
+            const bytes = imgObj.image?.imageBytes;
+            if (bytes) {
+              generatedImageBase64 = `data:image/jpeg;base64,${bytes}`;
               break;
             }
           }
-          if (generatedImageBase64) break;
         } catch (err) {
-          console.warn(`Gemini image model ${gModel} failed:`, err.message);
+          console.warn(`Imagen candidate ${candidate} failed:`, err.message);
           lastError = err;
         }
       }

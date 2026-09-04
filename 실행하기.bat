@@ -21,7 +21,7 @@ if not exist "dist\index.html" (
 
 echo 🚀 웹 서버를 실행합니다...
 echo 💻 PC 접속:   http://localhost:3001
-echo 📱 모바일 접속: http://10.11.120.19:3001
+echo 📱 모바일 접속: http://172.28.11.232:3001 (동일 Wi-Fi 연결 시)
 echo.
 echo 🌐 브라우저를 자동으로 엽니다...
 echo 💡 종료하려면 이 검은색 콘솔 창을 닫으세요.
